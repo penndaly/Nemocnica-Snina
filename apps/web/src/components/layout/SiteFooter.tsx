@@ -199,12 +199,12 @@ export function SiteFooter() {
             © {CURRENT_YEAR} Nemocnica Snina, s.r.o. {t('footer.rights')}
           </span>
           <span>WCAG 2.1 AA · Act No. 351/2022</span>
-          {/* Builder credit — parent company mark (assets/pixel-perfekt-logo.png,
+          {/* Builder credit — parent company mark (assets/polonix-platforms-mark.png,
               copied to public/img). Decorative image + visible text. */}
           <span className="built-by">
             <span>{t('footer.builtBy')}</span>
-            <Image src="/img/pixel-perfekt-logo.png" alt="" width={22} height={22} aria-hidden />
-            <b>Pixel Perfekt Media</b>
+            <Image src="/img/polonix-platforms-logo.png" alt="" width={22} height={22} aria-hidden />
+            <b>Polonix Platforms</b>
           </span>
         </div>
       </div>

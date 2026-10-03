@@ -1009,6 +1009,15 @@ renders in the footer bottom bar with a localized "Website by" label
 "nothing in /assets ships" rule was written for the anonymized case
 study; the logo's footer use is the user's explicit call, recorded here.
 
+> **Rebrand (2026-10-03).** The parent company is now **Polonix Platforms**,
+> replacing Pixel Perfekt Media. The footer credit renders
+> `public/img/polonix-platforms-logo.png` (the square PP mark, cut from the
+> user-supplied transparent lockup) with the text "Polonix Platforms";
+> `pixel-perfekt-logo.png` is removed from both `assets/` and `public/img/`.
+> Source lockups (horizontal, vertical, mark) are in `assets/polonix-platforms-*.png`;
+> the case-study export's title, topbar alt text and embedded topbar logo were
+> swapped too.
+
 **Method.** `next build` 377 pages; typecheck/lint clean; `audit:classes`
 0 unknown; Playwright against the dev server — `i18n.spec.ts` I1 (7
 locales), I3 (six alternates, no `rue`), I5 (six options by endonym, each

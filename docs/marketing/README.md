@@ -7,7 +7,7 @@ ship as a public route of the Next.js app.**
 ## Case study — Regional hospital platform
 
 `case-study-regional-hospital-platform/` holds the anonymized case study used
-by the parent company (Pixel Perfekt Media) for sales:
+by the parent company (Polonix Platforms) for sales:
 
 - `regional-hospital-platform-standalone.html` — the case study as a
   self-contained standalone export (JS-rendered; open it directly in a
@@ -74,6 +74,11 @@ text, is a hit — fix the mask map and re-capture, don't edit the image.
 
 ## Brand assets
 
-`/assets/pixel-perfekt-logo.png` is the parent-company mark (Pixel Perfekt
-Media lockup, for light backgrounds) — use it for future collateral built from
-this repository.
+Parent-company marks (Polonix Platforms, which replaced Pixel Perfekt Media
+on 2026-10-03), transparent PNGs, for light backgrounds — use these for future
+collateral built from this repository:
+
+- `/assets/polonix-platforms-lockup-horizontal.png` — mark + wordmark, side by side
+- `/assets/polonix-platforms-lockup-vertical.png` — mark above wordmark
+- `/assets/polonix-platforms-mark.png` — the PP mark alone, square (264×264);
+  copied to `apps/web/public/img/polonix-platforms-logo.png` for the footer credit

@@ -55,4 +55,4 @@ step for future re-captures.
 
 | Asset | Source | Notes |
 |---|---|---|
-| N/A this sprint | — | `assets/pixel-perfekt-logo.png` (parent-company mark) is documented in `docs/marketing/README.md`, not this table — it isn't a placeholder photo. |
+| N/A this sprint | — | `assets/polonix-platforms-*.png` (parent-company marks) is documented in `docs/marketing/README.md`, not this table — it isn't a placeholder photo. |
