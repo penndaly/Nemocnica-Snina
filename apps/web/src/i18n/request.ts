@@ -1,6 +1,7 @@
 import type { AbstractIntlMessages } from 'next-intl';
 import { getRequestConfig } from 'next-intl/server';
 import { defaultLocale, isValidLocale } from './config';
+import { isPublicLocale } from './public-locales';
 import skMessages from '../messages/sk.json';
 
 type Messages = Record<string, unknown>;
@@ -38,12 +39,16 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
   const locale = isValidLocale(requested ?? '') ? requested! : defaultLocale;
 
+  // An unreviewed draft (rue) is visible in `next dev` only, for the reviewer;
+  // production serves the Slovak source until sign-off (i18n/rue-review.ts).
+  const draftHidden = !isPublicLocale(locale) && process.env.NODE_ENV === 'production';
+
   const messages = (await import(`../messages/${locale}.json`)).default as Messages;
 
   return {
     locale,
-    messages: (locale === 'sk'
-      ? messages
+    messages: (locale === 'sk' || draftHidden
+      ? (skMessages as Messages)
       : mergeMessages(skMessages as Messages, messages)) as AbstractIntlMessages,
   };
 });

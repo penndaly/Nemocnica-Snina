@@ -1029,3 +1029,39 @@ home, booking and telehealth pages; 320/375px no-overflow probe of the
 utility bar on `/uk` and `/hu` (the longest endonyms). Result recorded in
 the commit message.
 
+
+---
+
+## I18N-RUE T6 — Rusyn drafted, hidden until a named human signs off (2026-12-30)
+
+**The user reversed the September rule** ("no assistant-authored Prešov
+Rusyn"; option chosen: "Claude drafts, a human corrects"). All 254 strings of
+`rue.json` are now drafted by the build assistant. **They are not a human
+translation** and no Rusyn reader has seen them.
+
+- **Switch:** `apps/web/src/i18n/rue-review.ts` names two reviewers, chrome and
+  clinical. `publicLocales` adds `rue` (switcher, hreflang, sitemap,
+  indexable) only when both are filled.
+- **Production never serves the draft before that.** `i18n/request.ts` renders
+  Slovak on `/rue` in a production build; `next dev` shows the draft.
+- **`i18n.spec.ts` follows the gate** instead of hard-coding `rue` as absent,
+  which would have turned E2E red at go-live.
+- New I11 asserts `rue.json` has exactly the keys of `sk.json`, none empty,
+  placeholders intact. `public-locales.ts` no longer imports `rue.json`, which
+  kept the message file in every page's client bundle.
+
+**CI-2 — E2E had not run since T1.** T1 made the API import `@ns/types` as a
+value; the package is TypeScript source, and CI's Node 20 cannot execute it,
+so the API died at boot and E2E timed out on every `main` push. CI now uses
+Node 22, which `engines` and both Dockerfiles already require. `cms-verify`
+stays on 20.
+
+**Open, found here (I18N-HARD).** 245 lines in 31 non-admin source files under
+`apps/web/src` branch on `locale === 'sk'`; most are inline
+Slovak/English copy outside `messages/*.json`. On those strings every other
+locale, including the four already live, shows English. They are not on the
+Rusyn worklist and do not affect the gate. Moving them into the message files
+is its own sprint. Four hard-coded portal eID error strings fall back to
+Slovak for `rue`.
+
+**Method.** Recorded in the commit message.

@@ -3,6 +3,9 @@
  * Tests run against sk project (sk-SK locale) and en project (en-GB locale).
  */
 import { test, expect } from '@playwright/test';
+import { isPublicLocale } from '../src/i18n/public-locales';
+import sk from '../src/messages/sk.json';
+import rue from '../src/messages/rue.json';
 
 const LOCALES = ['sk', 'cs', 'pl', 'hu', 'uk', 'en', 'rue'] as const;
 const PUBLIC_ROUTES = ['/', '/oddelenia', '/ambulancie', '/lekari', '/kontakt', '/edukacia', '/kariera', '/pre-pacientov', '/o-nemocnici'];
@@ -23,20 +26,22 @@ test('I2: default root / redirects to /sk', async ({ page }) => {
   await expect(page).toHaveURL(/\/sk/);
 });
 
-// rue is reachable but untranslated (Slovak fallback chrome) — it must NOT be
-// advertised as an alternate or crawlers index it as a duplicate of /sk.
-// i18n/public-locales.ts flips it on automatically once its chrome is filled.
-const ADVERTISED = LOCALES.filter((l) => l !== 'rue');
+// rue is reachable but must NOT be advertised until its drafted wording is
+// signed off by a named human (i18n/rue-review.ts). These tests follow that
+// gate, so sign-off needs no test change. The other six are listed literally:
+// the gate must never drop one of them.
+const RUE_LIVE = isPublicLocale('rue');
+const ADVERTISED = LOCALES.filter((l) => l !== 'rue' || RUE_LIVE);
 
-test('I3: hreflang tags present on home page for the 6 translated locales, not rue', async ({ page }) => {
+test('I3: hreflang tags present on home page for every advertised locale; rue only once signed off', async ({ page }) => {
   await page.goto('/sk');
   for (const locale of ADVERTISED) {
     const hreflang = page.locator(`link[rel="alternate"][hreflang="${locale}"]`);
     await expect(hreflang).toBeAttached({ timeout: 3_000 });
   }
-  await expect(page.locator('link[rel="alternate"][hreflang="rue"]')).toHaveCount(0);
+  await expect(page.locator('link[rel="alternate"][hreflang="rue"]')).toHaveCount(RUE_LIVE ? 1 : 0);
   await page.goto('/rue');
-  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toBeAttached();
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(RUE_LIVE ? 0 : 1);
   // x-default should point to /sk
   const xDefault = page.locator('link[rel="alternate"][hreflang="x-default"]');
   await expect(xDefault).toBeAttached();
@@ -61,7 +66,8 @@ test('I5: language switch lists every advertised locale by native name, each opt
   for (const l of ADVERTISED) {
     await expect(select.locator(`option[value="${l}"][lang="${l}"]`)).toHaveCount(1);
   }
-  await expect(select.locator('option[value="rue"]')).toHaveCount(0);
+  await expect(select.locator('option[value="rue"]')).toHaveCount(RUE_LIVE ? 1 : 0);
+  if (RUE_LIVE) await expect(select.locator('option[value="rue"]')).toHaveText('Русиньскый');
   await expect(select.locator('option[value="uk"]')).toHaveText('Українська');
   await expect(select).toHaveValue('sk');
 });
@@ -96,7 +102,7 @@ test('I9: sitemap.xml contains all department slugs × all locales', async ({ pa
   for (const locale of ADVERTISED) {
     expect(xml).toContain(`/${locale}/`);
   }
-  expect(xml).not.toContain('/rue/');
+  if (!RUE_LIVE) expect(xml).not.toContain('/rue/');
   expect(xml).toContain('/chirurgia');
 });
 
@@ -109,4 +115,16 @@ test('I10: robots.txt blocks /admin and /api', async ({ page }) => {
   const text = (await page.locator('body').textContent()) ?? '';
   expect(text).toContain('Disallow: /admin');
   expect(text).toContain('Disallow: /api');
+});
+
+test('I11: rue.json has a non-empty string for exactly the keys of sk.json, placeholders intact', () => {
+  const flat = (o: object, path = ''): [string, string][] =>
+    Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, `${path}${k}.`) : [[path + k, v] as [string, string]]));
+  const placeholders = (v: string) => (v.match(/\{\w+\}/g) ?? []).sort();
+  const source = flat(sk), target = new Map(flat(rue));
+  expect([...target.keys()].sort()).toEqual(source.map(([k]) => k).sort());
+  for (const [k, v] of source) {
+    expect(target.get(k)?.trim(), k).toBeTruthy();
+    expect(placeholders(target.get(k)!), k).toEqual(placeholders(v));
+  }
 });

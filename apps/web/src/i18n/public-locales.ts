@@ -1,25 +1,18 @@
 import { locales, type SupportedLocale } from './config';
-import rue from '../messages/rue.json';
+import { RUE_REVIEWED_BY } from './rue-review';
 
 /**
- * Locales that may be advertised to crawlers (hreflang alternates, sitemap,
- * indexable) — I18N-RUE. A locale whose UI chrome is still the Slovak
- * fallback must NOT be listed as a translation: search engines would index
- * /rue as a duplicate of /sk. It stays reachable by direct URL only until
- * section 1 of docs/RUE_TRANSLATION_WORKLIST.md (the chrome namespaces) is
- * fully filled — then it becomes public automatically, no code change.
+ * Locales that may be advertised (language switcher, hreflang alternates,
+ * sitemap, indexable) — I18N-RUE. `rue` joins only when named humans have
+ * signed off the assistant-drafted wording (./rue-review.ts). Until then a
+ * production build renders Slovak on /rue (i18n/request.ts) with noindex, so
+ * the draft never reaches a patient. Key parity with sk.json is asserted in
+ * e2e/i18n.spec.ts (I11), not here: this module is in the client bundle and
+ * must not pull message files into it.
  */
-const CHROME_NAMESPACES = ['brand', 'nav', 'navGroups', 'footer', 'a11y', 'login', 'more', 'backHome'] as const;
+const RUE_LIVE = RUE_REVIEWED_BY.chrome.trim() !== '' && RUE_REVIEWED_BY.clinical.trim() !== '';
 
-function allFilled(v: unknown): boolean {
-  if (typeof v === 'string') return v.trim() !== '';
-  if (v && typeof v === 'object') return Object.values(v as Record<string, unknown>).every(allFilled);
-  return false;
-}
-
-const RUE_CHROME_COMPLETE = CHROME_NAMESPACES.every((ns) => allFilled((rue as Record<string, unknown>)[ns]));
-
-export const publicLocales: readonly SupportedLocale[] = locales.filter((l) => l !== 'rue' || RUE_CHROME_COMPLETE);
+export const publicLocales: readonly SupportedLocale[] = locales.filter((l) => l !== 'rue' || RUE_LIVE);
 
 export function isPublicLocale(locale: string): boolean {
   return (publicLocales as readonly string[]).includes(locale);
