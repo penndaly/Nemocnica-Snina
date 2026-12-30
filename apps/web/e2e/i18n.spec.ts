@@ -3,6 +3,7 @@
  * Tests run against sk project (sk-SK locale) and en project (en-GB locale).
  */
 import { test, expect } from '@playwright/test';
+import { isPublicLocale } from '../src/i18n/public-locales';
 
 const LOCALES = ['sk', 'cs', 'pl', 'hu', 'uk', 'en', 'rue'] as const;
 const PUBLIC_ROUTES = ['/', '/oddelenia', '/ambulancie', '/lekari', '/kontakt', '/edukacia', '/kariera', '/pre-pacientov', '/o-nemocnici'];
@@ -23,20 +24,23 @@ test('I2: default root / redirects to /sk', async ({ page }) => {
   await expect(page).toHaveURL(/\/sk/);
 });
 
-// rue is reachable but untranslated (Slovak fallback chrome) — it must NOT be
-// advertised as an alternate or crawlers index it as a duplicate of /sk.
-// i18n/public-locales.ts flips it on automatically once its chrome is filled.
-const ADVERTISED = LOCALES.filter((l) => l !== 'rue');
+// While rue's chrome is untranslated (Slovak fallback) it is reachable but must
+// NOT be advertised, or crawlers index it as a duplicate of /sk. The gate in
+// i18n/public-locales.ts opens once rue.json's chrome is filled; these tests
+// follow it, so the translation lands as a rue.json change alone. The other
+// six are listed literally: the gate must never drop one of them.
+const RUE_LIVE = isPublicLocale('rue');
+const ADVERTISED = LOCALES.filter((l) => l !== 'rue' || RUE_LIVE);
 
-test('I3: hreflang tags present on home page for the 6 translated locales, not rue', async ({ page }) => {
+test('I3: hreflang tags present on home page for every advertised locale; rue only once translated', async ({ page }) => {
   await page.goto('/sk');
   for (const locale of ADVERTISED) {
     const hreflang = page.locator(`link[rel="alternate"][hreflang="${locale}"]`);
     await expect(hreflang).toBeAttached({ timeout: 3_000 });
   }
-  await expect(page.locator('link[rel="alternate"][hreflang="rue"]')).toHaveCount(0);
+  await expect(page.locator('link[rel="alternate"][hreflang="rue"]')).toHaveCount(RUE_LIVE ? 1 : 0);
   await page.goto('/rue');
-  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toBeAttached();
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(RUE_LIVE ? 0 : 1);
   // x-default should point to /sk
   const xDefault = page.locator('link[rel="alternate"][hreflang="x-default"]');
   await expect(xDefault).toBeAttached();
@@ -61,7 +65,8 @@ test('I5: language switch lists every advertised locale by native name, each opt
   for (const l of ADVERTISED) {
     await expect(select.locator(`option[value="${l}"][lang="${l}"]`)).toHaveCount(1);
   }
-  await expect(select.locator('option[value="rue"]')).toHaveCount(0);
+  await expect(select.locator('option[value="rue"]')).toHaveCount(RUE_LIVE ? 1 : 0);
+  if (RUE_LIVE) await expect(select.locator('option[value="rue"]')).toHaveText('Русиньскый');
   await expect(select.locator('option[value="uk"]')).toHaveText('Українська');
   await expect(select).toHaveValue('sk');
 });
@@ -96,7 +101,7 @@ test('I9: sitemap.xml contains all department slugs × all locales', async ({ pa
   for (const locale of ADVERTISED) {
     expect(xml).toContain(`/${locale}/`);
   }
-  expect(xml).not.toContain('/rue/');
+  if (!RUE_LIVE) expect(xml).not.toContain('/rue/');
   expect(xml).toContain('/chirurgia');
 });
 

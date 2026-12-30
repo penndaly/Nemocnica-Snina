@@ -1,4 +1,5 @@
 import { locales, type SupportedLocale } from './config';
+import sk from '../messages/sk.json';
 import rue from '../messages/rue.json';
 
 /**
@@ -11,13 +12,20 @@ import rue from '../messages/rue.json';
  */
 const CHROME_NAMESPACES = ['brand', 'nav', 'navGroups', 'footer', 'a11y', 'login', 'more', 'backHome'] as const;
 
-function allFilled(v: unknown): boolean {
-  if (typeof v === 'string') return v.trim() !== '';
-  if (v && typeof v === 'object') return Object.values(v as Record<string, unknown>).every(allFilled);
-  return false;
+/**
+ * Every string leaf of the Slovak source has a non-empty counterpart. Walks
+ * `source`, not the translation: a key later added to sk.json but absent from
+ * rue.json counts as untranslated instead of being silently skipped.
+ */
+function allFilled(source: unknown, translation: unknown): boolean {
+  if (source && typeof source === 'object') {
+    const t = (translation && typeof translation === 'object' ? translation : {}) as Record<string, unknown>;
+    return Object.entries(source).every(([k, v]) => allFilled(v, t[k]));
+  }
+  return typeof translation === 'string' && translation.trim() !== '';
 }
 
-const RUE_CHROME_COMPLETE = CHROME_NAMESPACES.every((ns) => allFilled((rue as Record<string, unknown>)[ns]));
+const RUE_CHROME_COMPLETE = CHROME_NAMESPACES.every((ns) => allFilled(sk[ns], (rue as Record<string, unknown>)[ns]));
 
 export const publicLocales: readonly SupportedLocale[] = locales.filter((l) => l !== 'rue' || RUE_CHROME_COMPLETE);
 
