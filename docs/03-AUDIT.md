@@ -1032,20 +1032,29 @@ the commit message.
 
 ---
 
-## I18N-RUE T6 — Rusyn go-live is a `rue.json` change alone (2026-12-30)
+## I18N-RUE T6 — Rusyn drafted, hidden until a named human signs off (2026-12-30)
 
-`rue` is still held back: `rue.json` is 0/254 translated and the standing
-rule is unchanged — a human translator writes Prešov Rusyn, not the build
-assistant. No Rusyn text was authored here. Two things would have broken on
-the day the translation landed:
+**The user reversed the September rule** ("no assistant-authored Prešov
+Rusyn"; option chosen: "Claude drafts, a human corrects"). All 254 strings of
+`rue.json` are now drafted by the build assistant. **They are not a human
+translation** and no Rusyn reader has seen them.
 
-- **`i18n.spec.ts` hard-coded `rue` as absent** (I3, I5, I9), so filling the
-  chrome would have opened the gate and turned E2E red. The spec now follows
-  `publicLocales` and, once live, also asserts the endonym and the
-  path-preserving switch (I6) for `rue`. The other six stay literal.
-- **The gate walked `rue.json`, not `sk.json`**, so a chrome key added to the
-  Slovak source later and absent from `rue.json` would not have been noticed.
-  It now requires a non-empty counterpart for every Slovak chrome key.
+- **Switch:** `apps/web/src/i18n/rue-review.ts` names two reviewers, chrome and
+  clinical. `publicLocales` adds `rue` (switcher, hreflang, sitemap,
+  indexable) only when both are filled.
+- **Production never serves the draft before that.** `i18n/request.ts` renders
+  Slovak on `/rue` in a production build; `next dev` shows the draft.
+- **`i18n.spec.ts` follows the gate** instead of hard-coding `rue` as absent,
+  which would have turned E2E red at go-live.
+- New I11 asserts `rue.json` has exactly the keys of `sk.json`, none empty,
+  placeholders intact. `public-locales.ts` no longer imports `rue.json`, which
+  kept the message file in every page's client bundle.
+
+**CI-2 — E2E had not run since T1.** T1 made the API import `@ns/types` as a
+value; the package is TypeScript source, and CI's Node 20 cannot execute it,
+so the API died at boot and E2E timed out on every `main` push. CI now uses
+Node 22, which `engines` and both Dockerfiles already require. `cms-verify`
+stays on 20.
 
 **Open, found here (I18N-HARD).** 245 lines in 31 non-admin source files under
 `apps/web/src` branch on `locale === 'sk'`; most are inline
@@ -1055,9 +1064,4 @@ Rusyn worklist and do not affect the gate. Moving them into the message files
 is its own sprint. Four hard-coded portal eID error strings fall back to
 Slovak for `rue`.
 
-**Method.** `i18n.spec.ts` (Chromium, `sk` project, dev server) 24 passed with
-today's empty `rue.json`, and 24 passed on a throwaway copy whose `rue.json`
-held the Ukrainian strings as a stand-in (nothing from it is committed). On
-that copy: header collision rows `/rue` + `/sk` passed, 17 `/rue` routes
-returned 200, and deleting `nav.about` removed the option again. Typecheck,
-lint, `audit:classes` clean; `next build` 377 pages.
+**Method.** Recorded in the commit message.

@@ -6,6 +6,10 @@
 > I18N-ALL — `rue` appears in it automatically once its chrome is filled. No Rusyn text has been authored; the
 > worklist is `docs/RUE_TRANSLATION_WORKLIST.md`.
 
+> **2026-12-30: C1 changed by the user.** The assistant drafted all 254
+> strings; a named human corrects them. Hidden until sign-off in
+> `apps/web/src/i18n/rue-review.ts`. See `docs/03-AUDIT.md` "I18N-RUE T6".
+
 Scoped 2026-09-12 on `main` `a1a4f57`. This is the pre-build scope the user
 asked for. Nothing below is implemented; the "Calls needed" section blocks
 the build. Verification method for every task is named up front, per the

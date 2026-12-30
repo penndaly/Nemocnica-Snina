@@ -307,4 +307,4 @@ All items below must be confirmed before enabling telehealth for any clinic in p
 
 ### UI translations (I18N-ALL)
 
-- [ ] Every row of `docs/UI_TRANSLATION_REVIEW.md` is signed off by a named native-speaker reviewer for cs, pl, hu and uk (section 1 by a reviewer with clinical vocabulary). Until then those four locales carry assistant-drafted UI strings. `rue` is not in the switcher until section 1 of `docs/RUE_TRANSLATION_WORKLIST.md` is filled by a human translator.
+- [ ] Every row of `docs/UI_TRANSLATION_REVIEW.md` is signed off by a named native-speaker reviewer for cs, pl, hu and uk (section 1 by a reviewer with clinical vocabulary). Until then those four locales carry assistant-drafted UI strings. `rue` is assistant-drafted too and stays out of the switcher until both reviewers are named in `apps/web/src/i18n/rue-review.ts` (worklist: `docs/RUE_TRANSLATION_WORKLIST.md`).

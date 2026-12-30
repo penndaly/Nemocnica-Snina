@@ -4,6 +4,8 @@
  */
 import { test, expect } from '@playwright/test';
 import { isPublicLocale } from '../src/i18n/public-locales';
+import sk from '../src/messages/sk.json';
+import rue from '../src/messages/rue.json';
 
 const LOCALES = ['sk', 'cs', 'pl', 'hu', 'uk', 'en', 'rue'] as const;
 const PUBLIC_ROUTES = ['/', '/oddelenia', '/ambulancie', '/lekari', '/kontakt', '/edukacia', '/kariera', '/pre-pacientov', '/o-nemocnici'];
@@ -24,15 +26,14 @@ test('I2: default root / redirects to /sk', async ({ page }) => {
   await expect(page).toHaveURL(/\/sk/);
 });
 
-// While rue's chrome is untranslated (Slovak fallback) it is reachable but must
-// NOT be advertised, or crawlers index it as a duplicate of /sk. The gate in
-// i18n/public-locales.ts opens once rue.json's chrome is filled; these tests
-// follow it, so the translation lands as a rue.json change alone. The other
-// six are listed literally: the gate must never drop one of them.
+// rue is reachable but must NOT be advertised until its drafted wording is
+// signed off by a named human (i18n/rue-review.ts). These tests follow that
+// gate, so sign-off needs no test change. The other six are listed literally:
+// the gate must never drop one of them.
 const RUE_LIVE = isPublicLocale('rue');
 const ADVERTISED = LOCALES.filter((l) => l !== 'rue' || RUE_LIVE);
 
-test('I3: hreflang tags present on home page for every advertised locale; rue only once translated', async ({ page }) => {
+test('I3: hreflang tags present on home page for every advertised locale; rue only once signed off', async ({ page }) => {
   await page.goto('/sk');
   for (const locale of ADVERTISED) {
     const hreflang = page.locator(`link[rel="alternate"][hreflang="${locale}"]`);
@@ -114,4 +115,16 @@ test('I10: robots.txt blocks /admin and /api', async ({ page }) => {
   const text = (await page.locator('body').textContent()) ?? '';
   expect(text).toContain('Disallow: /admin');
   expect(text).toContain('Disallow: /api');
+});
+
+test('I11: rue.json has a non-empty string for exactly the keys of sk.json, placeholders intact', () => {
+  const flat = (o: object, path = ''): [string, string][] =>
+    Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, `${path}${k}.`) : [[path + k, v] as [string, string]]));
+  const placeholders = (v: string) => (v.match(/\{\w+\}/g) ?? []).sort();
+  const source = flat(sk), target = new Map(flat(rue));
+  expect([...target.keys()].sort()).toEqual(source.map(([k]) => k).sort());
+  for (const [k, v] of source) {
+    expect(target.get(k)?.trim(), k).toBeTruthy();
+    expect(placeholders(target.get(k)!), k).toEqual(placeholders(v));
+  }
 });
