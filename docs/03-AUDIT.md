@@ -1065,3 +1065,23 @@ is its own sprint. Four hard-coded portal eID error strings fall back to
 Slovak for `rue`.
 
 **Method.** Recorded in the commit message.
+
+---
+
+## IMG-1 — an abandoned page load could hang a photo until restart (2026-12-30)
+
+Found when E2E ran again (CI-2). `/sk/oddelenia`, `/sk/oddelenia/chirurgia` and
+`/sk/zverejnovanie` never reached `load` in CI. Next 15.1.12's image optimiser
+passes the visitor's socket to its internal read of `/img/*`. If that visitor
+leaves first, the read never finishes, and every later request for the same
+image, width and format waits on it until the server restarts. Present since
+the photographs landed (MEDIA-1).
+
+**Fix.** `patches/next@15.1.12.patch` (pnpm `patchedDependencies`) stops passing
+the socket. Both Dockerfiles copy `patches/` before the frozen install. Next
+15.5.25 still passes the socket, so drop the patch on an upgrade only if
+`e2e/image-optimizer.spec.ts` passes without it.
+
+**Method.** On the production build that spec returned "hung" without the patch
+and passed with it; the no-scroll ladder passed on `/sk/oddelenia/chirurgia`
+and `/sk/zverejnovanie`.

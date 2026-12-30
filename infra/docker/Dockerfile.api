@@ -10,6 +10,8 @@ WORKDIR /repo
 # ── deps: install once against the full workspace manifest set ────────────────
 FROM base AS deps
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+# package.json patchedDependencies: the frozen install fails without these.
+COPY patches patches
 COPY apps/api/package.json      apps/api/
 COPY apps/web/package.json      apps/web/
 COPY apps/cms/package.json      apps/cms/
