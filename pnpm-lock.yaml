@@ -8,6 +8,11 @@ overrides:
   better-sqlite3: ^11.0.0
   esbuild: 0.19.11
 
+patchedDependencies:
+  next@15.1.12:
+    hash: k34vo42n6mzcbyg7cr6oa3hmtu
+    path: patches/next@15.1.12.patch
+
 importers:
 
   .:
@@ -250,10 +255,10 @@ importers:
         version: 0.469.0(react@19.0.0)
       next:
         specifier: 15.1.12
-        version: 15.1.12(@babel/core@7.29.7)(@playwright/test@1.61.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        version: 15.1.12(patch_hash=k34vo42n6mzcbyg7cr6oa3hmtu)(@babel/core@7.29.7)(@playwright/test@1.61.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       next-intl:
         specifier: ^3.26.3
-        version: 3.26.5(next@15.1.12(@babel/core@7.29.7)(@playwright/test@1.61.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)
+        version: 3.26.5(next@15.1.12(patch_hash=k34vo42n6mzcbyg7cr6oa3hmtu)(@babel/core@7.29.7)(@playwright/test@1.61.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0)
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -6586,6 +6591,7 @@ packages:
 
   jwk-to-pem@2.0.7:
     resolution: {integrity: sha512-cSVphrmWr6reVchuKQZdfSs4U9c5Y4hwZggPoz6cbVnTpAVgGRpEuQng86IyqLeGZlhTh+c4MAreB6KbdQDKHQ==}
+    deprecated: use 'node:crypto' directly instead
 
   jwks-rsa@3.1.0:
     resolution: {integrity: sha512-v7nqlfezb9YfHHzYII3ef2a2j1XnGeSE/bK3WfumaYCqONAIstJbrEGapz4kadScZzEt7zYCN7bucj8C0Mv/Rg==}
@@ -18473,15 +18479,15 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  next-intl@3.26.5(next@15.1.12(@babel/core@7.29.7)(@playwright/test@1.61.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0):
+  next-intl@3.26.5(next@15.1.12(patch_hash=k34vo42n6mzcbyg7cr6oa3hmtu)(@babel/core@7.29.7)(@playwright/test@1.61.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0))(react@19.0.0):
     dependencies:
       '@formatjs/intl-localematcher': 0.5.10
       negotiator: 1.0.0
-      next: 15.1.12(@babel/core@7.29.7)(@playwright/test@1.61.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+      next: 15.1.12(patch_hash=k34vo42n6mzcbyg7cr6oa3hmtu)(@babel/core@7.29.7)(@playwright/test@1.61.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       react: 19.0.0
       use-intl: 3.26.5(react@19.0.0)
 
-  next@15.1.12(@babel/core@7.29.7)(@playwright/test@1.61.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
+  next@15.1.12(patch_hash=k34vo42n6mzcbyg7cr6oa3hmtu)(@babel/core@7.29.7)(@playwright/test@1.61.0)(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
     dependencies:
       '@next/env': 15.1.12
       '@swc/counter': 0.1.3

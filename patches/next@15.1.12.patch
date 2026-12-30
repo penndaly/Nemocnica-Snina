@@ -1,0 +1,28 @@
+diff --git a/dist/esm/server/image-optimizer.js b/dist/esm/server/image-optimizer.js
+index 3d3e7404801a33fb4046fdf01f83077e08dcc7f9..2bdc93bd0a3bdd9345e72cb0ae7f1cc9e6f1160c 100644
+--- a/dist/esm/server/image-optimizer.js
++++ b/dist/esm/server/image-optimizer.js
+@@ -540,8 +540,7 @@ export async function fetchInternalImage(href, _req, _res, handleRequest) {
+         const mocked = createRequestResponseMocks({
+             url: href,
+             method: _req.method || 'GET',
+-            headers: _req.headers,
+-            socket: _req.socket
++            headers: _req.headers
+         });
+         await handleRequest(mocked.req, mocked.res, nodeUrl.parse(href, true));
+         await mocked.res.hasStreamed;
+diff --git a/dist/server/image-optimizer.js b/dist/server/image-optimizer.js
+index 59d336a946a1041a688100ce50f5d287ccc9d19e..2d4a3531186b4ecc526c032b87e97c2aa0f96c4c 100644
+--- a/dist/server/image-optimizer.js
++++ b/dist/server/image-optimizer.js
+@@ -656,8 +656,7 @@ async function fetchInternalImage(href, _req, _res, handleRequest) {
+         const mocked = (0, _mockrequest.createRequestResponseMocks)({
+             url: href,
+             method: _req.method || 'GET',
+-            headers: _req.headers,
+-            socket: _req.socket
++            headers: _req.headers
+         });
+         await handleRequest(mocked.req, mocked.res, _url.default.parse(href, true));
+         await mocked.res.hasStreamed;
